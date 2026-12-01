@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>{{ tname }} — Standings</title></head>
+<body style="font-family:sans-serif;max-width:520px;margin:40px auto;padding:0 16px">
+  <p style="text-align:right">Hi, <b>{{ username }}</b> · <a href="/logout">Log out</a></p>
+  <h1>🏆 {{ tname }}</h1>
+  {% if msg %}<p style="font-weight:bold;background:#eef;padding:10px;border-radius:6px">{{ msg }}</p>{% endif %}
+
+  <h3>Standings</h3>
+  {% if board %}
+  <table style="width:100%;border-collapse:collapse">
+    <tr style="text-align:left;border-bottom:2px solid #333"><th>#</th><th>Player</th><th>Points</th><th>Scored</th></tr>
+    {% for uname, pts, scored in board %}
+    <tr style="border-bottom:1px solid #ddd">
+      <td>{{ loop.index }}</td><td>{{ uname }}</td>
+      <td style="font-weight:bold">{{ pts }}</td><td style="color:#888">{{ scored }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p><i>No players yet.</i></p>{% endif %}
+
+  {% if is_owner %}
+  <hr style="margin:24px 0">
+  <h3>⚙️ Owner: score a race</h3>
+  <p style="color:#888;font-size:14px">Runs this tournament's scoring rules over everyone's picks for that race.</p>
+  {% if races %}
+    {% for r in races %}
+    <form method="post" action="/t/{{ tid }}/score" style="display:inline-block;margin:4px">
+      <input type="hidden" name="race" value="{{ r }}">
+      <button type="submit" style="padding:6px 10px">Score: {{ r }}</button>
+    </form>
+    {% endfor %}
+  {% else %}<p><i>No predictions to score yet.</i></p>{% endif %}
+  {% endif %}
+
+  <p style="margin-top:24px"><a href="/t/{{ tid }}/predict">🏎️ Predict</a> · <a href="/tournaments">← Tournaments</a></p>
+</body></html>

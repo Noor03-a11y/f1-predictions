@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tournaments — F1</title></head>
+<body style="font-family:sans-serif;max-width:560px;margin:40px auto;padding:0 16px">
+  <p style="text-align:right">Hi, <b>{{ username }}</b> · <a href="/logout">Log out</a></p>
+  <h1>🏆 Tournaments</h1>
+  {% if msg %}<p style="font-weight:bold;background:#eef;padding:10px;border-radius:6px">{{ msg }}</p>{% endif %}
+
+  <h3>Your tournaments</h3>
+  {% if mine %}
+    {% for tid, name, code, role, cfg in mine %}
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:8px">
+        <b>{{ name }}</b> <span style="color:#888">({{ role }})</span><br>
+        Join code: <code style="font-size:16px">{{ code }}</code>
+        · <span style="color:#888">Top {{ cfg.positions }}{% if cfg.bonuses %} + {{ cfg.bonuses|length }} bonus{% endif %}</span><br>
+        <a href="/t/{{ tid }}/predict" style="font-weight:bold">🏎️ Predict</a> ·
+        <a href="/t/{{ tid }}/standings">🏆 Standings</a>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p><i>None yet — create one or join with a code.</i></p>
+  {% endif %}
+
+  <hr style="margin:24px 0">
+  <h3>Create a tournament</h3>
+  <form method="post" action="/tournaments/create">
+    <input name="name" placeholder="e.g. Office F1 League" style="width:100%;padding:8px;margin-bottom:14px">
+    <b>Prediction depth</b><br>
+    <label><input type="radio" name="positions" value="10" checked onchange="updateMax()"> Top 10</label>
+    <label style="margin-left:12px"><input type="radio" name="positions" value="5" onchange="updateMax()"> Top 5</label>
+    <label style="margin-left:12px"><input type="radio" name="positions" value="3" onchange="updateMax()"> Top 3</label>
+    <p style="margin:14px 0 4px"><b>Bonuses</b> (pick any)</p>
+    <label><input type="checkbox" class="bonus" id="b_winner" name="b_winner" checked onchange="updateMax()"> Winner (+3)</label><br>
+    <label><input type="checkbox" class="bonus" id="b_podium" name="b_podium" checked onchange="updateMax()"> Podium — exact top 3 (+5)</label><br>
+    <label><input type="checkbox" class="bonus" id="b_full_house" name="b_full_house" checked onchange="updateMax()"> Full House — all correct (+depth)</label><br>
+    <label style="margin-top:6px;display:inline-block"><input type="checkbox" id="no_bonus" name="no_bonus" onchange="toggleNoBonus()"> No bonuses</label>
+    <p style="margin-top:14px;font-weight:bold">Max points per race: <span id="maxpts">28</span></p>
+    <button type="submit" style="padding:10px 16px;font-size:15px">Create</button>
+  </form>
+
+  <h3 style="margin-top:24px">Join a tournament</h3>
+  <form method="post" action="/tournaments/join">
+    <input name="code" placeholder="6-char code" style="width:60%;padding:8px;text-transform:uppercase">
+    <button type="submit" style="padding:8px 14px">Join</button>
+  </form>
+  <p style="margin-top:24px"><a href="/">← Home</a></p>
+
+  <script>
+    function toggleNoBonus(){
+      var nb = document.getElementById('no_bonus').checked;
+      document.querySelectorAll('.bonus').forEach(function(b){ b.disabled = nb; if(nb) b.checked=false; });
+      updateMax();
+    }
+    function updateMax(){
+      var pos = parseInt(document.querySelector('input[name=positions]:checked').value);
+      var max = pos;
+      if(!document.getElementById('no_bonus').checked){
+        if(document.getElementById('b_winner').checked) max += 3;
+        if(document.getElementById('b_podium').checked) max += 5;
+        if(document.getElementById('b_full_house').checked) max += pos;
+      }
+      document.getElementById('maxpts').textContent = max;
+    }
+    updateMax();
+  </script>
+</body></html>

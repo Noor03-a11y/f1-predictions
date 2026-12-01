@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Predict — {{ tname }}</title></head>
+<body style="font-family:sans-serif;max-width:480px;margin:40px auto;padding:0 16px">
+  <p style="text-align:right">Hi, <b>{{ username }}</b> · <a href="/logout">Log out</a></p>
+  <h1>🏎️ {{ tname }}</h1>
+  <p>Predict your top {{ positions }} finishers.</p>
+  {% if msg %}<p style="font-weight:bold">{{ msg }}</p>{% endif %}
+  {% if not races %}
+    <p><i>No open races right now.</i></p>
+  {% else %}
+  <form method="post" id="predForm">
+    <label>Race</label><br>
+    <select name="race" style="width:100%;padding:8px;margin-bottom:14px">
+      <option value="">-- Select a race --</option>
+      {% for r in races %}<option value="{{ r }}" {% if r == race_selected %}selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+    {% for i in range(1, positions + 1) %}
+    <label>P{{ i }}</label><br>
+    <select name="p{{ i }}" class="pick" style="width:100%;padding:8px;margin-bottom:10px" onchange="refreshOptions()">
+      <option value="">-- Select driver --</option>
+      {% for d in drivers %}<option value="{{ d }}" {% if selected[i-1] == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+    {% endfor %}
+    <p id="warn" style="color:#c00;font-weight:bold"></p>
+    <button type="submit" style="width:100%;padding:12px;font-size:16px;margin-top:6px">Submit Prediction</button>
+  </form>
+  {% endif %}
+  <p style="margin-top:20px"><a href="/tournaments">← Tournaments</a></p>
+
+  <script>
+    function refreshOptions(){
+      var selects = Array.prototype.slice.call(document.querySelectorAll('select.pick'));
+      var chosen = selects.map(function(s){ return s.value; }).filter(function(v){ return v; });
+      selects.forEach(function(s){
+        Array.prototype.slice.call(s.options).forEach(function(o){
+          if(o.value === "") return;
+          o.disabled = (chosen.indexOf(o.value) !== -1) && (s.value !== o.value);
+        });
+      });
+    }
+    var form = document.getElementById('predForm');
+    if(form){
+      refreshOptions();
+      form.addEventListener('submit', function(e){
+        var selects = Array.prototype.slice.call(document.querySelectorAll('select.pick'));
+        var race = document.querySelector('select[name=race]').value;
+        var filled = selects.filter(function(s){ return s.value; }).length;
+        if(!race || filled < selects.length){
+          e.preventDefault();
+          document.getElementById('warn').textContent =
+            "Pick a race and all " + selects.length + " drivers before submitting.";
+        }
+      });
+    }
+  </script>
+</body></html>
