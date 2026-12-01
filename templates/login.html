@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>F1 Predictions — Sign in</title>
+<script src="https://accounts.google.com/gsi/client" async></script></head>
+<body style="font-family:sans-serif;text-align:center;padding-top:80px">
+  <h1>🏁 F1 Predictions</h1>
+  <p>Sign in with Google to play</p>
+  <div id="g_id_onload"
+       data-client_id="{{ client_id }}"
+       data-login_uri="http://localhost:5000/auth/callback"
+       data-auto_prompt="false"></div>
+  <div class="g_id_signin" data-type="standard" data-size="large"
+       style="display:inline-block"></div>
+</body></html>
